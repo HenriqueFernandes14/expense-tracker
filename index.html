@@ -1,13 +1,149 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>expense-tracker</title>
+    <meta
+      name="description"
+      content="Painel simples para cadastrar e acompanhar despesas"
+    />
+    <title>Painel de despesas</title>
   </head>
   <body>
-    <div id="app"></div>
+    <main class="dashboard">
+      <aside class="sidebar" aria-label="Resumo das despesas">
+        <div>
+          <p class="sidebar__eyebrow">Visão geral</p>
+          <h1>Painel de despesas</h1>
+        </div>
+
+        <section class="summary" aria-labelledby="total-geral-titulo">
+          <p id="total-geral-titulo" class="summary__label">Total geral</p>
+          <p id="total-geral" class="summary__total" aria-live="polite">R$ 0,00</p>
+        </section>
+
+        <section class="category-summary" aria-labelledby="resumo-categorias">
+          <h2 id="resumo-categorias">Por categoria</h2>
+          <ul>
+            <li>
+              <span>Alimento</span>
+              <strong id="total-alimento">R$ 0,00</strong>
+            </li>
+            <li>
+              <span>Transporte</span>
+              <strong id="total-transporte">R$ 0,00</strong>
+            </li>
+            <li>
+              <span>Lazer</span>
+              <strong id="total-laser">R$ 0,00</strong>
+            </li>
+            <li>
+              <span>Saúde</span>
+              <strong id="total-saude">R$ 0,00</strong>
+            </li>
+            <li>
+              <span>Outros</span>
+              <strong id="total-outros">R$ 0,00</strong>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <section class="content">
+        <section class="form-card" aria-labelledby="nova-despesa-titulo">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Novo registro</p>
+              <h2 id="nova-despesa-titulo">Adicionar despesa</h2>
+            </div>
+          </div>
+
+          <form id="expense-form" novalidate>
+            <div class="field field--title">
+              <label for="titulo">Título</label>
+              <input
+                id="titulo"
+                name="titulo"
+                type="text"
+                placeholder="Ex.: supermercado"
+                autocomplete="off"
+                aria-describedby="titulo-error"
+              />
+              <span id="titulo-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="valor">Valor</label>
+              <div class="currency-input">
+                <span aria-hidden="true">R$</span>
+                <input
+                  id="valor"
+                  name="valor"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0,00"
+                  aria-describedby="valor-error"
+                />
+              </div>
+              <span id="valor-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="categoria">Categoria</label>
+              <select
+                id="categoria"
+                name="categoria"
+                aria-describedby="categoria-error"
+              >
+                <option value="">Selecione</option>
+                <option value="alimento">Alimento</option>
+                <option value="transporte">Transporte</option>
+                <option value="laser">Lazer</option>
+                <option value="saude">Saúde</option>
+                <option value="outros">Outros</option>
+              </select>
+              <span id="categoria-error" class="field-error" aria-live="polite"></span>
+            </div>
+
+            <button type="submit">Adicionar despesa</button>
+          </form>
+        </section>
+
+        <section class="expenses" aria-labelledby="despesas-titulo">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Movimentações</p>
+              <h2 id="despesas-titulo">Despesas</h2>
+            </div>
+            <span id="expense-count" class="count">0 registros</span>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <div class="empty-state__icon" aria-hidden="true">R$</div>
+            <p>Nenhuma despesa cadastrada</p>
+            <span>Use o formulário acima para adicionar a primeira.</span>
+          </div>
+
+          <ul id="expense-list" class="expense-list" aria-label="Lista de despesas"></ul>
+        </section>
+      </section>
+    </main>
+
+    <template id="expense-template">
+      <li class="expense-item">
+        <div class="expense-item__main">
+          <span class="expense-item__icon" aria-hidden="true"></span>
+          <div>
+            <p class="expense-item__title"></p>
+            <span class="expense-item__category"></span>
+          </div>
+        </div>
+        <strong class="expense-item__value"></strong>
+      </li>
+    </template>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,60 +1,198 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import type { Categoria, Despesa } from './types.ts'
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const categorias: Categoria[] = ['alimento', 'transporte', 'laser', 'saude', 'outros']
 
-<div class="ticks"></div>
+const categoryLabels: Record<Categoria, string> = {
+  alimento: 'Alimento',
+  transporte: 'Transporte',
+  laser: 'Lazer',
+  saude: 'Saúde',
+  outros: 'Outros',
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const categoryIcons: Record<Categoria, string> = {
+  alimento: 'A',
+  transporte: 'T',
+  laser: 'L',
+  saude: 'S',
+  outros: 'O',
+}
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+const despesas: Despesa[] = []
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+const form = document.querySelector<HTMLFormElement>('#expense-form')!
+const titleInput = document.querySelector<HTMLInputElement>('#titulo')!
+const valueInput = document.querySelector<HTMLInputElement>('#valor')!
+const categoryInput = document.querySelector<HTMLSelectElement>('#categoria')!
+const expenseList = document.querySelector<HTMLUListElement>('#expense-list')!
+const emptyState = document.querySelector<HTMLDivElement>('#empty-state')!
+const expenseTemplate = document.querySelector<HTMLTemplateElement>('#expense-template')!
+const expenseCount = document.querySelector<HTMLSpanElement>('#expense-count')!
+const totalGeneral = document.querySelector<HTMLParagraphElement>('#total-geral')!
+
+const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+})
+
+function formatCurrency(value: number): string {
+  return currencyFormatter.format(value)
+}
+
+function createId(): string {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+function setFieldError(
+  input: HTMLInputElement | HTMLSelectElement,
+  message: string,
+): void {
+  const error = document.querySelector<HTMLSpanElement>(`#${input.id}-error`)!
+  error.textContent = message
+  input.setAttribute('aria-invalid', message ? 'true' : 'false')
+}
+
+function clearFieldErrors(): void {
+  setFieldError(titleInput, '')
+  setFieldError(valueInput, '')
+  setFieldError(categoryInput, '')
+}
+
+function validateForm(): boolean {
+  clearFieldErrors()
+
+  const title = titleInput.value.trim()
+  const value = Number(valueInput.value)
+  const category = categoryInput.value
+
+  let isValid = true
+
+  if (!title) {
+    setFieldError(titleInput, 'Informe um título para a despesa.')
+    isValid = false
+  }
+
+  if (!valueInput.value || !Number.isFinite(value) || value <= 0) {
+    setFieldError(valueInput, 'Informe um valor maior que zero.')
+    isValid = false
+  }
+
+  if (!categorias.includes(category as Categoria)) {
+    setFieldError(categoryInput, 'Selecione uma categoria.')
+    isValid = false
+  }
+
+  return isValid
+}
+
+function calculateTotals(): Record<Categoria, number> & { geral: number } {
+  const totals: Record<Categoria, number> & { geral: number } = {
+    geral: 0,
+    alimento: 0,
+    transporte: 0,
+    laser: 0,
+    saude: 0,
+    outros: 0,
+  }
+
+  for (const despesa of despesas) {
+    totals.geral += despesa.valor
+    totals[despesa.categoria] += despesa.valor
+  }
+
+  return totals
+}
+
+function renderExpenses(): void {
+  expenseList.replaceChildren()
+
+  for (const despesa of despesas) {
+    const fragment = expenseTemplate.content.cloneNode(true) as DocumentFragment
+    const item = fragment.querySelector<HTMLLIElement>('.expense-item')!
+    const icon = fragment.querySelector<HTMLSpanElement>('.expense-item__icon')!
+    const title = fragment.querySelector<HTMLParagraphElement>('.expense-item__title')!
+    const category = fragment.querySelector<HTMLSpanElement>('.expense-item__category')!
+    const value = fragment.querySelector<HTMLElement>('.expense-item__value')!
+
+    item.dataset.category = despesa.categoria
+    icon.textContent = categoryIcons[despesa.categoria]
+    title.textContent = despesa.titulo
+    category.textContent = categoryLabels[despesa.categoria]
+    value.textContent = formatCurrency(despesa.valor)
+
+    expenseList.append(fragment)
+  }
+
+  const count = despesas.length
+  emptyState.hidden = count > 0
+  expenseList.hidden = count === 0
+  expenseCount.textContent = `${count} ${count === 1 ? 'registro' : 'registros'}`
+}
+
+function renderTotals(): void {
+  const totals = calculateTotals()
+  totalGeneral.textContent = formatCurrency(totals.geral)
+
+  for (const category of categorias) {
+    const element = document.querySelector<HTMLElement>(`#total-${category}`)
+    if (element) {
+      element.textContent = formatCurrency(totals[category])
+    }
+  }
+}
+
+function render(): void {
+  renderExpenses()
+  renderTotals()
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+
+  if (!validateForm()) {
+    const firstInvalidField = form.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    )
+    firstInvalidField?.focus()
+    return
+  }
+
+  const novaDespesa: Despesa = {
+    id: createId(),
+    titulo: titleInput.value.trim(),
+    valor: Number(valueInput.value),
+    categoria: categoryInput.value as Categoria,
+  }
+
+  despesas.push(novaDespesa)
+  form.reset()
+  clearFieldErrors()
+  render()
+  titleInput.focus()
+})
+
+titleInput.addEventListener('input', () => {
+  if (titleInput.value.trim()) {
+    setFieldError(titleInput, '')
+  }
+})
+
+valueInput.addEventListener('input', () => {
+  const value = Number(valueInput.value)
+  if (valueInput.value && Number.isFinite(value) && value > 0) {
+    setFieldError(valueInput, '')
+  }
+})
+
+categoryInput.addEventListener('change', () => {
+  if (categorias.includes(categoryInput.value as Categoria)) {
+    setFieldError(categoryInput, '')
+  }
+})
+
+render()
