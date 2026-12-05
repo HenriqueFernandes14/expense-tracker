@@ -144,7 +144,8 @@ select {
 }
 
 .form-card,
-.expenses {
+.expenses,
+.chart-card {
   border: 1px solid #303442;
   border-radius: 16px;
   background: #20232f;
@@ -284,6 +285,37 @@ select {
 .expenses {
   margin-top: 20px;
   padding: 24px;
+}
+
+.chart-card {
+  margin-top: 20px;
+  padding: 24px;
+}
+
+.chart-card .section-heading {
+  margin-bottom: 8px;
+}
+
+.chart-description {
+  margin: 0 0 12px;
+  color: #9da5b7;
+  font-size: 13px;
+}
+
+.chart-container {
+  position: relative;
+  height: 260px;
+}
+
+.chart-empty-state {
+  margin: 10px 0 0;
+  color: #9da5b7;
+  font-size: 12px;
+  text-align: center;
+}
+
+.chart-empty-state[hidden] {
+  display: none;
 }
 
 .count {
@@ -443,7 +475,8 @@ select {
   }
 
   .form-card,
-  .expenses {
+  .expenses,
+  .chart-card {
     padding: 18px;
   }
 

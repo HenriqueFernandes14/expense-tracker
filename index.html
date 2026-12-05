@@ -127,6 +127,29 @@
 
           <ul id="expense-list" class="expense-list" aria-label="Lista de despesas"></ul>
         </section>
+
+        <section class="chart-card" aria-labelledby="grafico-titulo">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Distribuição</p>
+              <h2 id="grafico-titulo">Despesas por categoria</h2>
+            </div>
+          </div>
+          <p id="chart-description" class="chart-description">
+            Soma dos valores registrados em cada categoria.
+          </p>
+          <div class="chart-container">
+            <canvas
+              id="category-expense-chart"
+              role="img"
+              aria-label="Gráfico de barras com o total de despesas por categoria"
+              aria-describedby="chart-description"
+            ></canvas>
+          </div>
+          <p id="chart-empty-state" class="chart-empty-state" aria-live="polite">
+            Adicione despesas para visualizar os totais por categoria.
+          </p>
+        </section>
       </section>
     </main>
 

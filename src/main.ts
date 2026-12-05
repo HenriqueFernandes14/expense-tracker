@@ -1,4 +1,12 @@
 import './style.css'
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  LinearScale,
+  Tooltip,
+} from 'chart.js'
 import type { Categoria, Despesa } from './types.ts'
 
 const categorias: Categoria[] = ['alimento', 'transporte', 'laser', 'saude', 'outros']
@@ -30,11 +38,19 @@ const emptyState = document.querySelector<HTMLDivElement>('#empty-state')!
 const expenseTemplate = document.querySelector<HTMLTemplateElement>('#expense-template')!
 const expenseCount = document.querySelector<HTMLSpanElement>('#expense-count')!
 const totalGeneral = document.querySelector<HTMLParagraphElement>('#total-geral')!
+const chartCanvas = document.querySelector<HTMLCanvasElement>(
+  '#category-expense-chart',
+)!
+const chartEmptyState = document.querySelector<HTMLParagraphElement>(
+  '#chart-empty-state',
+)!
 
 const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
 })
+
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip)
 
 function formatCurrency(value: number): string {
   return currencyFormatter.format(value)
@@ -130,6 +146,61 @@ function calculateTotals(): Record<Categoria, number> & { geral: number } {
   return totals
 }
 
+const categoryExpenseChart = new Chart<'bar', number[], string>(chartCanvas, {
+  type: 'bar',
+  data: {
+    labels: categorias.map((category) => categoryLabels[category]),
+    datasets: [
+      {
+        label: 'Total por categoria',
+        data: categorias.map(() => 0),
+        backgroundColor: '#36e68a',
+        hoverBackgroundColor: '#58f7a3',
+        borderRadius: 6,
+        maxBarThickness: 48,
+      },
+    ],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: {
+      duration: 250,
+    },
+    plugins: {
+      legend: {
+        display: false,
+      },
+      tooltip: {
+        callbacks: {
+          label: (context) =>
+            ` Total: ${formatCurrency(context.parsed.y ?? 0)}`,
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          color: '#aeb5c5',
+        },
+      },
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: 'rgba(157, 165, 183, 0.14)',
+        },
+        ticks: {
+          color: '#9da5b7',
+          callback: (value) => formatCurrency(Number(value)),
+        },
+      },
+    },
+  },
+})
+
 function renderExpenses(): void {
   expenseList.replaceChildren()
 
@@ -159,6 +230,11 @@ function renderExpenses(): void {
 function renderTotals(): void {
   const totals = calculateTotals()
   totalGeneral.textContent = formatCurrency(totals.geral)
+  categoryExpenseChart.data.datasets[0].data = categorias.map(
+    (category) => totals[category],
+  )
+  categoryExpenseChart.update()
+  chartEmptyState.hidden = despesas.length > 0
 
   for (const category of categorias) {
     const element = document.querySelector<HTMLElement>(`#total-${category}`)
