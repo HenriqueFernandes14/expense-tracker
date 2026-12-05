@@ -40,6 +40,28 @@ function formatCurrency(value: number): string {
   return currencyFormatter.format(value)
 }
 
+function formatCurrencyInput(value: string): string {
+  const digits = value.replace(/\D/g, '')
+
+  if (!digits) {
+    return ''
+  }
+
+  const cents = Number(digits)
+  if (!Number.isSafeInteger(cents)) {
+    return value
+  }
+
+  return currencyFormatter
+    .format(cents / 100)
+    .replace(/^R\$\s*/, '')
+}
+
+function parseCurrencyInput(value: string): number {
+  const digits = value.replace(/\D/g, '')
+  return digits ? Number(digits) / 100 : 0
+}
+
 function createId(): string {
   if (typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
@@ -67,7 +89,7 @@ function validateForm(): boolean {
   clearFieldErrors()
 
   const title = titleInput.value.trim()
-  const value = Number(valueInput.value)
+  const value = parseCurrencyInput(valueInput.value)
   const category = categoryInput.value
 
   let isValid = true
@@ -165,7 +187,7 @@ form.addEventListener('submit', (event) => {
   const novaDespesa: Despesa = {
     id: createId(),
     titulo: titleInput.value.trim(),
-    valor: Number(valueInput.value),
+    valor: parseCurrencyInput(valueInput.value),
     categoria: categoryInput.value as Categoria,
   }
 
@@ -183,8 +205,10 @@ titleInput.addEventListener('input', () => {
 })
 
 valueInput.addEventListener('input', () => {
-  const value = Number(valueInput.value)
-  if (valueInput.value && Number.isFinite(value) && value > 0) {
+  valueInput.value = formatCurrencyInput(valueInput.value)
+
+  const value = parseCurrencyInput(valueInput.value)
+  if (value > 0) {
     setFieldError(valueInput, '')
   }
 })
