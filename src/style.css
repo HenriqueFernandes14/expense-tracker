@@ -116,6 +116,26 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.category-highlight {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border: 1px solid rgba(54, 230, 138, 0.38);
+  border-radius: 999px;
+  color: #46f59a;
+  background: rgba(54, 230, 138, 0.08);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.category-highlight[hidden] {
+  display: none;
+}
+
 .content {
   width: 100%;
   max-width: 980px;

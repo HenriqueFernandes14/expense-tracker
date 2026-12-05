@@ -166,6 +166,24 @@ function renderTotals(): void {
       element.textContent = formatCurrency(totals[category])
     }
   }
+
+  const highestCategory = categorias.reduce<Categoria | null>((highest, category) => {
+    if (totals[category] <= 0) {
+      return highest
+    }
+
+    if (!highest || totals[category] > totals[highest]) {
+      return category
+    }
+
+    return highest
+  }, null)
+
+  for (const highlight of document.querySelectorAll<HTMLElement>(
+    '[data-category-highlight]',
+  )) {
+    highlight.hidden = highlight.dataset.categoryHighlight !== highestCategory
+  }
 }
 
 function render(): void {
